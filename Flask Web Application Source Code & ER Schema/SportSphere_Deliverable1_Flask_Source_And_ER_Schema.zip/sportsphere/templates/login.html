@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Login or Register — SportSphere{% endblock %}
+
+{% block content %}
+<div class="auth-portal">
+  <div class="card" style="padding:2rem;">
+    <span class="badge badge-live" style="margin-bottom:1rem;">SPORTSPHERE CLOUD ARENA</span>
+    <h1 style="font-size:clamp(1.85rem, 3vw, 2.5rem);line-height:1.15;margin-bottom:0.85rem;">
+      Next-Gen Sports Ticketing &amp; <span class="text-gradient-green">Smart Operations</span>
+    </h1>
+    <p style="color:var(--muted);margin-bottom:1.5rem;font-size:0.96rem;">
+      Sign in or create an account to unlock your personalized AI Sports Dashboard, interactive stadium seat maps, Razorpay checkout, and downloadable QR PDF passes.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:0.75rem;margin-bottom:1.5rem;">
+      <div class="stat-box">
+        <div class="stat-label">Step 1 &amp; 2</div>
+        <div style="font-weight:700;font-size:0.9rem;">Sign In &amp; Pick Sport</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Step 3 &amp; 4</div>
+        <div style="font-weight:700;font-size:0.9rem;">Select Seats &amp; Razorpay</div>
+      </div>
+    </div>
+
+    <div class="stat-box" style="background:rgba(2,6,23,0.7);">
+      <p style="font-size:0.76rem;color:var(--muted);margin-bottom:0.6rem;font-weight:700;letter-spacing:0.05em;">INSTANT DEMO ACCESS (ONE-CLICK FILL):</p>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" data-demo-email="attendee@sportsphere.io" data-demo-password="Attendee@123">Attendee Demo</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-demo-email="organizer@sportsphere.io" data-demo-password="Organizer@123">Organizer Demo</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-demo-email="admin@sportsphere.io" data-demo-password="Admin@123">Admin Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" data-auth-tab="signin">Existing User Sign In</button>
+      <button type="button" class="auth-tab" data-auth-tab="signup">New User Register</button>
+    </div>
+
+    <div id="panel-signin">
+      <h2 style="font-size:1.35rem;margin-bottom:0.25rem;">Welcome Back</h2>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.2rem;">Sign in to access your dashboard, bookings, and digital passes.</p>
+
+      <form method="POST" data-loading="true" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" type="email" name="email" value="{{ email or '' }}" required placeholder="you@gmail.com">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.35rem;">Sign In &amp; Continue &rarr;</button>
+      </form>
+    </div>
+
+    <div id="panel-signup" style="display:none;">
+      <h2 style="font-size:1.35rem;margin-bottom:0.25rem;">Create New Account</h2>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.2rem;">Your PDF tickets with QR codes will be mailed directly to your email.</p>
+
+      <form method="POST" data-loading="true" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" name="name" required placeholder="Jordan Taylor">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input id="reg-email" type="email" name="email" required placeholder="jordan@gmail.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password (min 6 characters)</label>
+          <input id="reg-password" type="password" name="password" minlength="6" required placeholder="Create a strong password">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="reg-city">City</label>
+            <input id="reg-city" type="text" name="city" placeholder="Mumbai, Hyderabad...">
+          </div>
+          <div class="form-group">
+            <label for="reg-role">Account Role</label>
+            <select id="reg-role" name="role">
+              <option value="attendee" selected>Attendee</option>
+              <option value="organizer">Organizer</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.35rem;">Register &amp; Enter Arena &rarr;</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

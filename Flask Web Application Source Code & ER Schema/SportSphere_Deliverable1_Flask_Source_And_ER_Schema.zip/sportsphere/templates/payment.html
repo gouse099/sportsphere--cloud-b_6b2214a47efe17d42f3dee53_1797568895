@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Secure Payment — {{ order.order_id }} | {{ site_contact.brand_name }}{% endblock %}
+
+{% block head_extra %}
+{% if order.gateway_mode == 'razorpay_api' %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+  <div style="display:flex;align-items:center;gap:0.75rem;">
+    <a href="{{ url_for('attendee.seat_selection', event_id=order.event_id) }}" class="icon-circle-btn" title="Back to Seats">&larr;</a>
+    <div>
+      <h1 style="font-size:1.55rem;line-height:1.15;">Secure Payment</h1>
+      <div style="font-size:0.78rem;color:var(--muted);">Secure Payment Checkout &bull; Order <span class="mono">{{ order.order_id }}</span></div>
+    </div>
+  </div>
+  <div class="stat-box" style="padding:0.45rem 0.9rem;display:flex;align-items:center;gap:0.65rem;">
+    <span class="stat-label" style="font-size:0.68rem;">Hold Timer</span>
+    <strong id="payment-countdown" class="mono" style="color:var(--warning);font-size:1rem;">10:00</strong>
+  </div>
+</div>
+
+<div class="grid-2" style="align-items:stretch;max-width:1040px;margin:0 auto;gap:1.35rem;">
+  <!-- Left Card: Order Summary (Matches Middle-Right Mockup) -->
+  <section class="card" style="padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;">
+    <div>
+      <h2 style="font-size:1.2rem;margin-bottom:1.15rem;color:#ffffff;">Order Summary</h2>
+
+      <div style="display:flex;align-items:center;gap:1rem;padding-bottom:1.1rem;border-bottom:1px solid rgba(148,163,184,0.14);margin-bottom:1.1rem;">
+        <img src="{{ event_image_url({'sport': order.sport}) }}" alt="{{ order.event_title }}" style="width:92px;height:72px;object-fit:cover;border-radius:12px;border:1px solid rgba(56,189,248,0.25);">
+        <div>
+          <strong style="font-size:1.08rem;color:#ffffff;display:block;">{{ order.event_title }}</strong>
+          <div style="font-size:0.84rem;color:var(--accent);font-weight:600;">{{ order.sport }}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">{{ order.event_date }}{% if order.event_time %} &bull; {{ order.event_time }}{% endif %}</div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:0.7rem;font-size:0.9rem;margin-bottom:1.1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:var(--muted);">Seats ({{ order.tier }})</span>
+          <span class="mono" style="color:var(--accent);font-weight:700;">
+            {% if order.seats %}
+              {{ order.seats|join(", ") }}
+            {% else %}
+              {{ order.quantity }} General Seat(s)
+            {% endif %}
+          </span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:var(--muted);">Tickets ({{ order.quantity }})</span>
+          <strong style="color:#f8fafc;">&#8377;{{ "%.2f"|format(order.total_price) }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:var(--muted);">Convenience Fee</span>
+          <span style="color:#34d399;font-weight:600;">&#8377;0.00 (Waived)</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(148,163,184,0.16);padding-top:1rem;display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:1rem;color:#f8fafc;">Total Amount</strong>
+      <strong style="font-size:1.55rem;color:#ffffff;">&#8377;{{ "%.2f"|format(order.total_price) }}</strong>
+    </div>
+  </section>
+
+  <!-- Right Card: Pay with Razorpay (Matches Middle-Right Mockup) -->
+  <section class="card" style="padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;">
+    <div>
+      <div class="auth-tabs" style="margin-bottom:1.15rem;">
+        <button type="button" class="auth-tab active" data-pay-tab="razorpay">Pay with Razorpay</button>
+        <button type="button" class="auth-tab" data-pay-tab="qr">Scan UPI / QR</button>
+      </div>
+
+      <form method="POST" action="{{ url_for('attendee.confirm_payment', order_id=order.order_id) }}" id="payment-confirm-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="payment_method" id="payment-method-input" value="{{ 'RAZORPAY' if order.gateway_mode == 'razorpay_api' else 'RAZORPAY_TEST' }}">
+        <input type="hidden" name="razorpay_order_id" id="rzp_order_id_input" value="{{ order.razorpay_order_id }}">
+        <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id_input" value="{{ sim_payment_id }}">
+        <input type="hidden" name="razorpay_signature" id="rzp_signature_input" value="{{ sim_signature }}">
+
+        <div id="pay-panel-razorpay">
+          <div style="text-align:center;padding:1rem 0 1.25rem;">
+            <div style="font-size:0.9rem;color:#cbd5e1;margin-bottom:0.75rem;">Pay with <strong style="color:#ffffff;">Razorpay</strong></div>
+            <!-- Crisp Razorpay Brand Lockup -->
+            <div style="display:inline-flex;align-items:center;gap:0.45rem;margin-bottom:1.25rem;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <path d="M14.5 2L7 13h5l-2.5 9L19 10h-5l.5-8z" fill="#38bdf8"/>
+                <path d="M11 4L5 13h4l-1.5 6" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span style="font-size:1.65rem;font-weight:800;letter-spacing:-0.02em;color:#ffffff;font-style:italic;">Razorpay</span>
+            </div>
+
+            <button
+              type="button"
+              id="rzp-checkout-btn"
+              class="btn btn-electric"
+              style="width:100%;font-size:1.05rem;padding:0.85rem 1.25rem;border-radius:11px;background:linear-gradient(135deg,#2563eb,#1d4ed8);"
+              data-gateway-mode="{{ order.gateway_mode }}"
+              data-order-id="{{ order.razorpay_order_id }}"
+              data-key="{{ order.razorpay_key_id }}"
+              data-amount="{{ order.amount_paise }}"
+              data-title="{{ order.event_title }}"
+              data-name="{{ user.name }}"
+              data-email="{{ user.email }}"
+            >
+              Pay &#8377;{{ "%.2f"|format(order.total_price) }}
+            </button>
+
+            <div style="display:inline-flex;align-items:center;gap:0.4rem;color:var(--muted);font-size:0.8rem;margin-top:0.85rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Your payment is 100% secure</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="pay-panel-qr" style="display:none;">
+          <div class="qr-checkout-box" style="margin-bottom:0.85rem;">
+            {% if custom_qr %}
+              <img src="{{ url_for('static', filename=custom_qr) }}" alt="Scan Payment QR" style="width:170px;height:170px;object-fit:contain;margin:0 auto;border-radius:10px;">
+            {% else %}
+              <img src="{{ order.upi_qr_data }}" alt="UPI QR Code" style="width:170px;height:170px;margin:0 auto;border-radius:10px;">
+            {% endif %}
+            <div style="margin-top:0.6rem;">
+              <div style="font-size:0.74rem;color:#475569;font-weight:700;">SCAN WITH ANY UPI WALLET</div>
+              <div class="mono" style="font-size:0.88rem;font-weight:800;color:#0f172a;">{{ order.upi_id }}</div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label for="payment_ref">Transaction / UTR Reference (Optional)</label>
+            <input id="payment_ref" type="text" name="payment_ref" placeholder="e.g. UTR4129908123">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;color:#032219;">
+            Confirm UPI Payment &rarr;
+          </button>
+        </div>
+
+        <div class="form-group" style="margin-top:0.75rem;margin-bottom:0;">
+          <label for="recipient_email" style="font-size:0.76rem;color:var(--muted);">Send PDF E-Ticket to Email</label>
+          <input id="recipient_email" type="email" name="recipient_email" value="{{ user.email }}" required placeholder="yourname@gmail.com" style="padding:0.5rem 0.75rem;font-size:0.85rem;">
+        </div>
+      </form>
+    </div>
+
+    <form method="POST" action="{{ url_for('attendee.fail_payment', order_id=order.order_id) }}" style="margin-top:0.9rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="reason" value="Payment cancelled by user at checkout">
+      <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Cancel / Simulate Failed Payment</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

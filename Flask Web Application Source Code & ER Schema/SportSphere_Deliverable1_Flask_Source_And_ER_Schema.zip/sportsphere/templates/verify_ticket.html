@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}QR Ticket Verification — SportSphere Gate Control{% endblock %}
+
+{% block head_extra %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.35rem;">
+  <div>
+    <h1 style="font-size:1.75rem;">QR Ticket Verification</h1>
+    <p style="color:var(--muted);font-size:0.88rem;">Scan attendee QR passes via camera or enter pass code/token for instant atomic gate validation.</p>
+  </div>
+  <span class="badge badge-live">Atomic Duplicate-Entry Protection</span>
+</div>
+
+<div class="grid-2" style="align-items:start;gap:1.35rem;">
+  <!-- Left: Smartphone QR Viewfinder Stage (Matches Bottom-Right Panel of Mockup) -->
+  <section class="card" style="padding:1.25rem;">
+    <div class="qr-phone-stage">
+      <div class="qr-phone-frame">
+        <div class="qr-phone-reticle" id="qr-reader">
+          <!-- Crisp stylized QR SVG preview until live camera starts -->
+          <svg width="142" height="142" viewBox="0 0 36 36" fill="#0f172a" aria-hidden="true">
+            <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zM24 2h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zM14 2h2v2h-2V2zm4 0h2v4h-2V2zm-4 4h2v2h-2V6zm2 2h4v2h-4V8zm-2 4h2v2h-2v-2zm4 0h4v2h-4v-2zM2 14h2v2H2v-2zm4 0h4v2H6v-2zm6 0h2v4h-2v-4zm4 0h2v2h-2v-2zm4 0h2v4h-2v-4zm4 0h4v2h-4v-2zm6 0h4v2h-4v-2zM4 18h4v2H4v-2zm6 0h2v2h-2v-2zm6 2h4v2h-4v-2zm6 0h2v4h-2v-4zm4 0h4v2h-4v-2zM14 24h2v4h-2v-4zm4 0h2v2h-2v-2zm6 0h4v4h-4v-4zm6 0h4v2h-4v-2zM16 28h4v2h-4v-2zm4 4h2v2h-2v-2zm4 0h4v2h-4v-2zm6 0h4v2h-4v-2z"/>
+          </svg>
+          <div class="scan-laser"></div>
+        </div>
+
+        <!-- Verdict Overlay Banner (Updated dynamically by app.js on scan/check-in) -->
+        <div id="scan-verdict-box" class="qr-verdict-banner">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.2);display:grid;place-items:center;margin:0 auto 0.35rem;font-weight:900;font-size:1.1rem;">&#10003;</div>
+          <div style="font-size:1.12rem;font-weight:800;line-height:1.15;">Scanner Ready</div>
+          <div style="font-size:0.82rem;opacity:0.95;margin-top:0.15rem;">Scan QR or Enter Pass Code</div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="start-camera-btn" class="btn btn-electric" style="width:100%;margin-top:1rem;">
+      Start Camera QR Scanner
+    </button>
+  </section>
+
+  <!-- Right: Manual Check-In & Recent Gate Check-Ins -->
+  <section class="card" style="padding:1.4rem;">
+    <h2 style="font-size:1.15rem;margin-bottom:0.45rem;">Manual Pass Code or Token Check-In</h2>
+    <p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.9rem;">
+      Enter the pass code (e.g., <span class="mono">SS-XXXX-XXXX-XXXX</span>) or signed QR payload token to verify and mark USED.
+    </p>
+    <form id="manual-scan-form" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <input id="scanner-code-input" type="text" placeholder="SS-XXXX-XXXX-XXXX or verification token" style="flex:1;min-width:200px;" required>
+      <button type="submit" class="btn btn-primary" style="color:#032219;">Verify &amp; Mark USED</button>
+    </form>
+
+    <h3 style="font-size:1rem;margin-bottom:0.75rem;">Recent Gate Check-Ins</h3>
+    {% if recent_checkins %}
+      <div style="display:grid;gap:0.55rem;">
+        {% for t in recent_checkins %}
+          <div class="stat-box" style="padding:0.7rem 0.9rem;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong class="mono" style="color:#ffffff;">{{ t.ticket_code }}</strong>
+              <div style="font-size:0.78rem;color:var(--muted);">{{ t.user_name }} &bull; {{ t.event_title }}</div>
+            </div>
+            <span class="badge badge-live">APPROVED</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--muted);font-size:0.86rem;">No gate check-ins recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

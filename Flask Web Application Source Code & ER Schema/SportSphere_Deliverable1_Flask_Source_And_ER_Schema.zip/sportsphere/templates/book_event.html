@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Event Registration &amp; Booking — {{ event.title }} | SportSphere{% endblock %}
+
+{% block content %}
+<div class="booking-stepper">
+  <div class="step done"><span>1</span> Sign In</div>
+  <div class="step done"><span>2</span> Event Selected</div>
+  <div class="step active"><span>3</span> Registration &amp; Quantity</div>
+  <div class="step"><span>4</span> Razorpay Payment</div>
+  <div class="step"><span>5</span> PDF Ticket &amp; QR</div>
+</div>
+
+<div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    <a href="{{ url_for('main.event_detail', event_id=event.event_id) }}" style="color:var(--muted);font-size:0.88rem;">&larr; Back to Event Details</a>
+    <h1 style="font-size:1.7rem;margin-top:0.25rem;">Event Registration &amp; Booking</h1>
+  </div>
+  <a href="{{ url_for('attendee.seat_selection', event_id=event.event_id) }}" class="btn btn-secondary btn-sm">Switch to Visual Seat Map</a>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <section class="card">
+    <h2 style="font-size:1.25rem;margin-bottom:0.35rem;">Attendee &amp; Ticket Selection</h2>
+    <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1.25rem;">
+      Seats and inventory are verified on the server and locked atomically once Razorpay payment succeeds.
+    </p>
+
+    <form id="booking-form" data-event-id="{{ event.event_id }}" data-loading="true" method="POST" action="{{ url_for('attendee.book_ticket', event_id=event.event_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Attendee Name</label>
+          <input type="text" value="{{ user.name }}" readonly>
+        </div>
+        <div class="form-group">
+          <label>Ticket Delivery Email</label>
+          <input type="email" value="{{ user.email }}" readonly>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="tier-select">Ticket Category / Tier</label>
+        <select id="tier-select" name="tier" required>
+          {% for name, tier in event.tiers.items() %}
+            <option value="{{ name }}" data-price="{{ tier.price }}" {% if tier.available == 0 %}disabled{% endif %}>
+              {{ name }} — &#8377;{{ "%.2f"|format(tier.price) }} ({{ tier.available }} available)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="quantity-input">Ticket Quantity (1 – 10)</label>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button type="button" id="qty-minus" class="btn btn-secondary btn-sm">-</button>
+          <input id="quantity-input" type="number" name="quantity" min="1" max="10" value="1" style="text-align:center;" required>
+          <button type="button" id="qty-plus" class="btn btn-secondary btn-sm">+</button>
+        </div>
+      </div>
+
+      <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <div>
+          <div class="stat-label">Server-Calculated Total</div>
+          <div style="font-size:0.8rem;color:var(--muted);">Includes instant PDF &amp; QR pass generation</div>
+        </div>
+        <strong id="booking-total" style="font-size:1.6rem;color:var(--primary-bright);">&#8377;0.00</strong>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Continue to Secure Payment &rarr;</button>
+    </form>
+  </section>
+
+  <aside class="card">
+    <img src="{{ event_image_url(event) }}" alt="{{ event.title }}" style="width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:1rem;">
+    <span class="badge badge-sport" style="margin-bottom:0.45rem;">{{ event.sport }}</span>
+    <h3 style="font-size:1.25rem;margin-bottom:0.25rem;">{{ event.title }}</h3>
+    <p style="color:var(--muted);font-size:0.86rem;margin-bottom:1rem;">{{ event.teams }}</p>
+
+    <div style="display:grid;gap:0.75rem;">
+      <div class="stat-box">
+        <div class="stat-label">Date &amp; Time</div>
+        <div>{{ event.event_date }} at {{ event.event_time }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Venue</div>
+        <div>{{ event.venue }}, {{ event.city }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Real-Time Availability</div>
+        <div id="live-available-text" style="color:var(--primary-bright);font-weight:700;">{{ event.available_tickets }} / {{ event.total_capacity }} seats available</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Cancellation Policy</div>
+        <div style="font-size:0.82rem;color:var(--muted);">Tickets can be cancelled anytime before gate QR check-in to release seats.</div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

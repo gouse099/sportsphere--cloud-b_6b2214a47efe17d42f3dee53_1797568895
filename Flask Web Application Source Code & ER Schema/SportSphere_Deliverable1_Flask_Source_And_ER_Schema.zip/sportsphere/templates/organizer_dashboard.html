@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Organizer Console — SportSphere{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;" data-live-telemetry="true">
+  <div>
+    <h1 style="font-size:1.75rem;">Organizer Operations Console</h1>
+    <p style="color:var(--muted);font-size:0.92rem;">Manage sports events, verify gate check-ins, and dispatch Amazon SNS fan alerts.</p>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <a href="{{ url_for('admin.verify_page') }}" class="btn btn-electric btn-sm">Camera QR Scanner</a>
+    <a href="{{ url_for('organizer.create_event') }}" class="btn btn-primary btn-sm">+ Create New Event</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="stat-label">Managed Events</div>
+    <div class="stat-value">{{ stats.event_count }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="stat-label">Tickets Sold</div>
+    <div class="stat-value" id="live-total-sold">{{ stats.tickets_sold }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="stat-label">Gate Check-Ins</div>
+    <div class="stat-value" id="live-total-checked">{{ stats.checked_in }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="stat-label">Gross Revenue</div>
+    <div class="stat-value" style="color:var(--primary-bright);">&#8377;{{ "%.2f"|format(stats.revenue) }}</div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:1.75rem;">
+  <section class="card">
+    <h2 style="font-size:1.15rem;margin-bottom:0.4rem;">Quick Gate Verification &amp; Check-In</h2>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem;">Enter pass code (e.g. <code>SS-XXXX-XXXX-XXXX</code>) or QR token.</p>
+
+    <form method="POST" action="{{ url_for('organizer.checkin') }}" style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input id="checkin-code-input" type="text" name="ticket_code" placeholder="SS-XXXX-XXXX-XXXX" style="flex:1;min-width:190px;" required>
+      <button type="button" id="verify-ticket-btn" class="btn btn-secondary">Verify</button>
+      <button type="submit" class="btn btn-primary">Check In</button>
+    </form>
+    <div id="verify-preview" style="margin-top:0.75rem;font-size:0.86rem;color:var(--muted);"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1.15rem;margin-bottom:0.4rem;">Amazon SNS Live Event Broadcast</h2>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem;">Send gate updates, weather delays, or schedule alerts via SNS.</p>
+    {% if events %}
+      <form method="POST" action="{{ url_for('organizer.broadcast_notice', event_id=events[0].event_id) }}" id="sns-broadcast-form" onsubmit="this.action='/organizer/events/' + document.getElementById('sns-evt-select').value + '/notify';">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group" style="margin-bottom:0.65rem;">
+          <select id="sns-evt-select">
+            {% for evt in events %}
+              <option value="{{ evt.event_id }}">{{ evt.title }} ({{ evt.status }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex;gap:0.6rem;">
+          <input type="text" name="message" placeholder="e.g. Gate B opens 30 mins early!" required>
+          <button type="submit" class="btn btn-primary">Send SNS</button>
+        </div>
+      </form>
+    {% else %}
+      <p style="color:var(--muted);font-size:0.86rem;">Create an event first to broadcast SNS notifications.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card" style="margin-bottom:1.75rem;">
+  <h2 style="font-size:1.2rem;margin-bottom:1rem;">Your Events &amp; Live Occupancy</h2>
+  {% if events %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Date &amp; Venue</th>
+            <th>Status</th>
+            <th>Sales / Capacity</th>
+            <th>Checked In</th>
+            <th>Revenue</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for evt in events %}
+            <tr>
+              <td>
+                <strong>{{ evt.title }}</strong><br>
+                <span style="color:var(--muted);font-size:0.8rem;">{{ evt.sport }} &bull; {{ evt.teams }}</span>
+              </td>
+              <td>{{ evt.event_date }} {{ evt.event_time }}<br><span style="color:var(--muted);font-size:0.8rem;">{{ evt.venue }}</span></td>
+              <td><span class="badge badge-{{ evt.status }}">{{ evt.status }}</span></td>
+              <td>{{ evt.tickets_sold }} / {{ evt.total_capacity }}</td>
+              <td>{{ evt.checked_in_count }}</td>
+              <td><strong>&#8377;{{ "%.2f"|format(evt.revenue) }}</strong></td>
+              <td>
+                <div style="display:flex;gap:0.4rem;">
+                  <a href="{{ url_for('main.event_detail', event_id=evt.event_id) }}" class="btn btn-secondary btn-sm">View</a>
+                  <a href="{{ url_for('organizer.edit_event', event_id=evt.event_id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--muted);">No events created yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2 style="font-size:1.2rem;margin-bottom:1rem;">Recent Attendee Ticket Orders</h2>
+  {% if recent_tickets %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pass Code</th>
+            <th>Attendee</th>
+            <th>Event</th>
+            <th>Tier &amp; Qty</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in recent_tickets %}
+            <tr>
+              <td><code>{{ t.ticket_code }}</code></td>
+              <td>{{ t.user_name }}<br><span style="color:var(--muted);font-size:0.78rem;">{{ t.user_email }}</span></td>
+              <td>{{ t.event_title }}</td>
+              <td>{{ t.tier }} &times; {{ t.quantity }}</td>
+              <td>&#8377;{{ "%.2f"|format(t.total_price) }}</td>
+              <td>
+                {% if t.checked_in %}
+                  <span class="badge badge-live">Checked In</span>
+                {% else %}
+                  <span class="badge badge-{{ 'approved' if t.status == 'confirmed' else 'cancelled' }}">{{ t.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--muted);">No ticket bookings recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

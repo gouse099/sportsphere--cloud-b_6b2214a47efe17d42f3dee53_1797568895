@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Notifications Centre — SportSphere{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1 style="font-size:1.75rem;">Notifications Centre</h1>
+    <p style="color:var(--muted);font-size:0.9rem;">Real-time booking alerts, AWS SNS event broadcasts, and payment updates.</p>
+  </div>
+  <form method="POST" action="{{ url_for('attendee.mark_all_notifications_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-secondary btn-sm">Mark All as Read</button>
+  </form>
+</div>
+
+<div class="card">
+  {% if notifications %}
+    <div style="display:grid;gap:0.8rem;">
+      {% for n in notifications %}
+        <div class="stat-box" style="display:flex;justify-content:space-between;align-items:start;gap:1rem;border-left:4px solid {{ '#22c55e' if not n.read else 'rgba(148,163,184,0.2)' }};">
+          <div>
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.35rem;">
+              <span class="badge badge-sport">{{ n.event_type or 'ALERT' }}</span>
+              {% if not n.read %}
+                <span class="badge badge-live">New</span>
+              {% endif %}
+              <span style="font-size:0.75rem;color:var(--muted);">{{ n.created_at }}</span>
+            </div>
+            <strong style="font-size:1rem;">{{ n.title }}</strong>
+            <p style="color:#cbd5e1;font-size:0.88rem;margin-top:0.25rem;">{{ n.message }}</p>
+          </div>
+          {% if not n.read and n.user_id != 'ALL' %}
+            <form method="POST" action="{{ url_for('attendee.mark_notification_read', notification_id=n.notification_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color:var(--muted);text-align:center;padding:2.5rem;">No notifications yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

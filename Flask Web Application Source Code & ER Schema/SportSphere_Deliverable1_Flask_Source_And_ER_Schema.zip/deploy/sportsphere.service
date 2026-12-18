@@ -1,0 +1,14 @@
+[Unit]
+Description=SportSphere Gunicorn Flask Service
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/opt/sportsphere
+EnvironmentFile=/opt/sportsphere/.env
+ExecStart=/opt/sportsphere/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'>
+  <defs>
+    <radialGradient id='flood1' cx='18%' cy='10%' r='55%'>
+      <stop offset='0%' stop-color='#38bdf8' stop-opacity='0.22'/>
+      <stop offset='100%' stop-color='#060b17' stop-opacity='0'/>
+    </radialGradient>
+    <radialGradient id='flood2' cx='82%' cy='12%' r='55%'>
+      <stop offset='0%' stop-color='#10b981' stop-opacity='0.24'/>
+      <stop offset='100%' stop-color='#060b17' stop-opacity='0'/>
+    </radialGradient>
+    <radialGradient id='pitch' cx='50%' cy='95%' r='65%'>
+      <stop offset='0%' stop-color='#065f46' stop-opacity='0.35'/>
+      <stop offset='100%' stop-color='#060b17' stop-opacity='0'/>
+    </radialGradient>
+  </defs>
+  <rect width='1600' height='900' fill='#060b17'/>
+  <rect width='1600' height='900' fill='url(#flood1)'/>
+  <rect width='1600' height='900' fill='url(#flood2)'/>
+  <rect width='1600' height='900' fill='url(#pitch)'/>
+  <ellipse cx='800' cy='880' rx='760' ry='260' fill='none' stroke='#10b981' stroke-opacity='0.18' stroke-width='2'/>
+  <ellipse cx='800' cy='880' rx='610' ry='195' fill='none' stroke='#38bdf8' stroke-opacity='0.14' stroke-width='1.5'/>
+  <ellipse cx='800' cy='880' rx='460' ry='135' fill='none' stroke='#fbbf24' stroke-opacity='0.12' stroke-width='1.5'/>
+</svg>

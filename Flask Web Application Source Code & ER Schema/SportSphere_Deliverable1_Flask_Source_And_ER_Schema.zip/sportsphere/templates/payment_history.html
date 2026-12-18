@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Payment History — SportSphere{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1 style="font-size:1.75rem;">Payment History</h1>
+    <p style="color:var(--muted);font-size:0.9rem;">All Razorpay &amp; UPI payment attempts stored in DynamoDB.</p>
+  </div>
+  <a href="{{ url_for('attendee.my_tickets') }}" class="btn btn-secondary btn-sm">My Bookings</a>
+</div>
+
+<div class="card">
+  {% if payments %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Event</th>
+            <th>Gateway Payment ID</th>
+            <th>Method</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Ticket</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td class="mono">{{ p.order_id }}</td>
+              <td><strong>{{ p.event_title }}</strong><br><span style="color:var(--muted);font-size:0.78rem;">{{ p.tier }} &times; {{ p.quantity }}</span></td>
+              <td class="mono" style="font-size:0.8rem;">{{ p.razorpay_payment_id or '-' }}</td>
+              <td>{{ p.method }}</td>
+              <td><strong>&#8377;{{ "%.2f"|format(p.amount_inr) }}</strong></td>
+              <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+              <td style="font-size:0.8rem;color:var(--muted);">{{ p.created_at }}</td>
+              <td>
+                {% if p.ticket_id %}
+                  <a href="{{ url_for('attendee.ticket_pass', ticket_id=p.ticket_id) }}" class="btn btn-primary btn-sm">Pass</a>
+                {% else %}
+                  <span style="color:var(--muted);font-size:0.8rem;">None</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--muted);text-align:center;padding:2rem;">No payment records found.</p>
+  {% endif %}
+</div>
+{% endblock %}

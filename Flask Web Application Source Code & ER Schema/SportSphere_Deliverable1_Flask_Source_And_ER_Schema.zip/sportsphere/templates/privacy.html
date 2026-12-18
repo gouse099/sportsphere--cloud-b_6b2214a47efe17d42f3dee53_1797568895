@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — {{ site_contact.brand_name }}{% endblock %}
+
+{% block content %}
+<div style="max-width:860px;margin:2rem auto;">
+  <div style="margin-bottom:1.25rem;">
+    <a href="{{ url_for('main.index') }}" style="color:var(--muted);font-size:0.9rem;">&larr; Back to Home</a>
+  </div>
+
+  <div class="card" style="padding:2rem;">
+    <span class="badge badge-sport" style="margin-bottom:0.65rem;">LEGAL &amp; DATA PROTECTION</span>
+    <h1 style="font-size:2rem;margin-bottom:0.4rem;">{{ site_contact.brand_name }} Privacy Policy</h1>
+    <p style="color:var(--muted);margin-bottom:1.75rem;">
+      How {{ site_contact.brand_name }} handles your account data, DynamoDB bookings, Razorpay payments, AWS SES/SNS alerts, and QR ticket verification.
+    </p>
+
+    <div style="display:grid;gap:1.25rem;">
+      <div class="stat-box">
+        <h2 style="font-size:1.1rem;color:var(--accent);margin-bottom:0.35rem;">1. Information We Collect</h2>
+        <p style="color:#cbd5e1;font-size:0.9rem;">
+          When you register on {{ site_contact.brand_name }} or book sports event tickets, we collect your full name, email address, city, optional phone number, favourite sports preferences, and booking/payment metadata stored in Amazon DynamoDB (or local cloud simulation).
+        </p>
+      </div>
+
+      <div class="stat-box">
+        <h2 style="font-size:1.1rem;color:var(--accent);margin-bottom:0.35rem;">2. How We Use Your Data</h2>
+        <p style="color:#cbd5e1;font-size:0.9rem;">
+          Your data is used strictly to manage your session, reserve stadium seats atomically, generate ReportLab PDF tickets with cryptographic QR tokens, deliver confirmation emails via AWS SES / SMTP, and power personalized AI event recommendations.
+        </p>
+      </div>
+
+      <div class="stat-box">
+        <h2 style="font-size:1.1rem;color:var(--accent);margin-bottom:0.35rem;">3. Razorpay &amp; Payment Security</h2>
+        <p style="color:#cbd5e1;font-size:0.9rem;">
+          All checkout totals are calculated on the server and processed via Razorpay Standard Checkout (with server-side HMAC-SHA256 signature and webhook verification). {{ site_contact.brand_name }} never stores raw card numbers, CVVs, or UPI PINs.
+        </p>
+      </div>
+
+      <div class="stat-box">
+        <h2 style="font-size:1.1rem;color:var(--accent);margin-bottom:0.35rem;">4. QR Ticket Verification &amp; Cookies</h2>
+        <p style="color:#cbd5e1;font-size:0.9rem;">
+          Each issued ticket carries an unpredictable single-use verification token marked <code>USED</code> atomically upon stadium gate scan. Session cookies are <code>HttpOnly</code> and <code>SameSite=Lax</code>, protected by CSRF tokens and rate limiting.
+        </p>
+      </div>
+
+      <div class="stat-box">
+        <h2 style="font-size:1.1rem;color:var(--primary-bright);margin-bottom:0.45rem;">5. Contact &amp; Support</h2>
+        <p style="color:#cbd5e1;font-size:0.9rem;margin-bottom:0.65rem;">
+          For privacy questions, ticket support, or account deletion requests, contact {{ site_contact.brand_name }} directly:
+        </p>
+        <ul style="list-style:none;display:grid;gap:0.4rem;font-size:0.9rem;">
+          <li><strong>Brand:</strong> {{ site_contact.brand_name }} ({{ site_contact.tagline }})</li>
+          <li><strong>Email:</strong> <a href="mailto:{{ site_contact.email }}" style="color:var(--accent);">{{ site_contact.email }}</a></li>
+          <li><strong>Phone:</strong> <a href="tel:+91{{ site_contact.phone }}" style="color:var(--primary-bright);">+91 {{ site_contact.phone }}</a></li>
+          <li><strong>Instagram:</strong> <a href="{{ site_contact.instagram_url }}" target="_blank" rel="noopener" style="color:var(--accent);">@{{ site_contact.instagram }}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Payment Failed — SportSphere{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:680px;margin:2rem auto;text-align:center;border-color:rgba(239,68,68,0.45);">
+  <span class="badge badge-cancelled" style="margin-bottom:0.85rem;">PAYMENT NOT COMPLETED</span>
+  <h1 style="font-size:1.9rem;margin-bottom:0.5rem;">Payment Failed or Cancelled</h1>
+  <p style="color:var(--muted);margin-bottom:1.35rem;">
+    {{ payment.failure_reason or "Your payment could not be verified. No seats were charged and no ticket was issued." }}
+  </p>
+
+  <div class="stat-box" style="text-align:left;margin-bottom:1.5rem;">
+    <div class="stat-label">Order Reference</div>
+    <div class="mono">{{ payment.order_id }} • {{ payment.event_title }}</div>
+    <div style="color:var(--muted);font-size:0.84rem;margin-top:0.25rem;">Attempted Amount: &#8377;{{ "%.2f"|format(payment.amount_inr) }}</div>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+    <a href="{{ url_for('main.event_detail', event_id=payment.event_id) }}" class="btn btn-primary">Retry Booking &rarr;</a>
+    <a href="{{ url_for('attendee.payment_history') }}" class="btn btn-secondary">View Payment History</a>
+  </div>
+</div>
+{% endblock %}

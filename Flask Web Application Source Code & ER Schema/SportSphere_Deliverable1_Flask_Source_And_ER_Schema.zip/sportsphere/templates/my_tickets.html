@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}My Bookings &amp; Digital Tickets — SportSphere{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1 style="font-size:1.75rem;">My Bookings &amp; Digital Tickets</h1>
+    <p style="color:var(--muted);font-size:0.9rem;">Download ReportLab PDF passes, view QR codes, or manage active bookings.</p>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <a href="{{ url_for('attendee.payment_history') }}" class="btn btn-secondary btn-sm">Payment History</a>
+    <a href="{{ url_for('main.events_catalog') }}" class="btn btn-primary btn-sm">+ Book Event</a>
+  </div>
+</div>
+
+{% if tickets %}
+  <div class="grid-3">
+    {% for t in tickets %}
+      <article class="card event-card" style="padding:1.25rem;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <span class="badge badge-sport">{{ t.tier }} &bull; x{{ t.quantity }}</span>
+            {% if t.checked_in %}
+              <span class="badge badge-live">Used (Checked In)</span>
+            {% else %}
+              <span class="badge badge-{{ 'approved' if t.status == 'confirmed' else 'cancelled' }}">{{ t.status }}</span>
+            {% endif %}
+          </div>
+          <h2 style="font-size:1.15rem;margin-bottom:0.35rem;">{{ t.event_title }}</h2>
+          <p style="color:var(--muted);font-size:0.85rem;margin-bottom:0.45rem;">
+            {{ t.event_date }} at {{ t.event_time }} &bull; {{ t.venue }}
+          </p>
+          {% if t.seats %}
+            <p class="mono" style="font-size:0.82rem;color:var(--accent);margin-bottom:0.6rem;">
+              Seats: {{ t.seats|join(", ") }}
+            </p>
+          {% endif %}
+          <div class="stat-box" style="padding:0.65rem 0.85rem;margin-bottom:0.9rem;">
+            <div class="stat-label">Pass Code</div>
+            <div class="mono" style="font-size:1.02rem;font-weight:800;color:var(--primary-bright);">{{ t.ticket_code }}</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+            <strong>&#8377;{{ "%.2f"|format(t.total_price) }}</strong>
+            <span class="badge badge-{{ t.payment_status or 'paid' }}">{{ t.payment_status or 'paid' }}</span>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <a href="{{ url_for('attendee.ticket_pass', ticket_id=t.ticket_id) }}" class="btn btn-secondary btn-sm">View QR</a>
+            <a href="{{ url_for('attendee.download_ticket_pdf', ticket_id=t.ticket_id) }}" class="btn btn-primary btn-sm" style="flex:1;">PDF Ticket</a>
+            {% if t.status == 'confirmed' and not t.checked_in %}
+              <form method="POST" action="{{ url_for('attendee.cancel_ticket', ticket_id=t.ticket_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center;padding:3rem;">
+    <h3 style="margin-bottom:0.5rem;">No tickets booked yet</h3>
+    <p style="color:var(--muted);margin-bottom:1.1rem;">Explore live matches and reserve your seats in seconds.</p>
+    <a href="{{ url_for('main.events_catalog') }}" class="btn btn-primary">Explore Events</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}{{ site_contact.brand_name }} — Experience Sports Beyond Limits{% endblock %}
+
+{% block full_bleed_hero %}
+<section class="hero-fullbleed">
+  <img src="{{ url_for('static', filename='images/hero-athletes.jpg') }}" alt="Cricket, Football and Basketball athletes in stadium" class="hero-fullbleed-bg">
+  <div class="hero-fullbleed-overlay"></div>
+
+  <div class="container hero-fullbleed-inner">
+    <div style="max-width:580px;padding:1rem 0 2.4rem;">
+      <h1 class="hero-headline">
+        Experience<br>
+        Sports <span class="accent-green">Beyond Limits</span>
+      </h1>
+      <p class="hero-subline">
+        {{ site_contact.tagline }} &ndash; Your Ultimate Sports Event Platform
+      </p>
+
+      <div style="display:flex;gap:0.85rem;flex-wrap:wrap;">
+        <a href="{{ url_for('main.events_catalog') }}" class="btn btn-primary btn-lg" style="border-radius:10px;color:#042419;">
+          Explore Events &rarr;
+        </a>
+        {% if current_user %}
+          <a href="{{ url_for('attendee.dashboard') }}" class="btn btn-nav-outline btn-lg" style="border-radius:10px;">
+            Go to Dashboard
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-nav-outline btn-lg" style="border-radius:10px;">
+            Register Now
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Popular Sports 8-Tile Row (Directly Under Hero CTAs, Matches Mockup) -->
+    <div style="margin-bottom:1.75rem;">
+      <h2 style="font-size:1.18rem;margin-bottom:0.85rem;font-weight:700;color:#f8fafc;">Popular Sports</h2>
+      <div class="sports-row-8">
+        {% for sp in supported_sports if sp.name != 'Other' %}
+          <a href="{{ url_for('main.events_catalog', sport=sp.name) }}" class="sport-tile">
+            <div class="sport-tile-icon">
+              {% if sp.name == 'Cricket' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M18 3l3 3-9 9-3-3 9-9z"/><path d="M9 12l-5 5 2 2 5-5"/><circle cx="17.5" cy="17.5" r="2.5" fill="#ef4444" stroke="none"/></svg>
+              {% elif sp.name == 'Football' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="1.8"><circle cx="12" cy="12" r="9" fill="rgba(255,255,255,0.08)"/><polygon points="12 7 15.5 10 14 14.5 10 14.5 8.5 10" fill="#0f172a" stroke="#e2e8f0"/></svg>
+              {% elif sp.name == 'Basketball' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2"><circle cx="12" cy="12" r="9" fill="rgba(249,115,22,0.28)"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18"/></svg>
+              {% elif sp.name == 'Volleyball' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><circle cx="12" cy="12" r="9" fill="rgba(250,204,21,0.16)"/><path d="M12 12L4 7M12 12l8-5M12 12v9"/></svg>
+              {% elif sp.name == 'Badminton' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M5 19l6-6m1-1l5-8 4 4-8 5-1-1z"/><circle cx="6" cy="18" r="2" fill="#e2e8f0" stroke="none"/></svg>
+              {% elif sp.name == 'Tennis' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2"><circle cx="12" cy="12" r="9" fill="rgba(163,230,53,0.22)"/><path d="M6.5 4.8a10 10 0 0 1 0 14.4M17.5 4.8a10 10 0 0 0 0 14.4"/></svg>
+              {% elif sp.name == 'Kabaddi' %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="9" cy="7" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M5 18l3-5 4 2 4-3 3 6"/></svg>
+              {% else %}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="13" cy="5" r="2"/><path d="M10 20l2-5 3 2v4M7 13l4-3 3 2 4-2"/></svg>
+              {% endif %}
+            </div>
+            <strong>{{ sp.name }}</strong>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Upcoming Events 3-Card Row (Matches Mockup) -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+        <h2 style="font-size:1.18rem;font-weight:700;color:#f8fafc;">Upcoming Events</h2>
+        <a href="{{ url_for('main.events_catalog') }}" style="color:#e2e8f0;font-weight:600;font-size:0.86rem;">View All &rarr;</a>
+      </div>
+
+      <div class="grid-3">
+        {% for evt in upcoming_events[:3] %}
+          <article class="upcoming-horiz-card">
+            <img src="{{ event_image_url(evt) }}" alt="{{ evt.title }}" loading="lazy">
+            <div style="min-width:0;display:flex;flex-direction:column;justify-content:space-between;height:100%;">
+              <div>
+                <h3 style="font-size:0.9rem;font-weight:800;line-height:1.25;color:#ffffff;margin-bottom:0.15rem;">{{ evt.title }}</h3>
+                <div style="font-size:0.76rem;color:#38bdf8;font-weight:600;">{{ evt.sport }}</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;margin-top:0.35rem;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;color:#94a3b8;">{{ evt.event_date }} &bull; {{ evt.city }}</span>
+                <a href="{{ url_for('main.event_detail', event_id=evt.event_id) }}" class="btn btn-primary btn-sm" style="padding:0.24rem 0.72rem;font-size:0.73rem;border-radius:999px;color:#032219;">Book Now</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Featured Sports Events Grid -->
+<section style="margin:2.5rem 0;">
+  <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:1.15rem;flex-wrap:wrap;gap:0.75rem;">
+    <div>
+      <span class="badge badge-approved" style="margin-bottom:0.35rem;">FEATURED STADIUM HIGHLIGHTS</span>
+      <h2 style="font-size:1.45rem;">Featured Sports Events</h2>
+    </div>
+    <a href="{{ url_for('main.events_catalog') }}" style="color:var(--accent);font-weight:700;font-size:0.9rem;">Smart Event Search &rarr;</a>
+  </div>
+
+  <div class="grid-3">
+    {% for evt in featured_events %}
+      {% set cap = evt.total_capacity if evt.total_capacity > 0 else 1 %}
+      {% set occ = ((evt.tickets_sold / cap) * 100) | round(1) %}
+      <article class="card card-hover event-card">
+        <div class="event-card-media">
+          <img src="{{ event_image_url(evt) }}" alt="{{ evt.title }}" loading="lazy">
+          <div class="event-card-media-overlay"></div>
+          <div class="event-card-badges">
+            <span class="badge badge-sport">{{ evt.sport }}</span>
+            <span class="badge badge-{{ evt.status }}">{{ evt.status }}</span>
+          </div>
+        </div>
+        <div class="event-card-body">
+          <div>
+            <h3 style="font-size:1.1rem;margin-bottom:0.25rem;">{{ evt.title }}</h3>
+            <p style="color:var(--accent);font-size:0.84rem;font-weight:600;margin-bottom:0.35rem;">{{ evt.teams }}</p>
+            <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0.7rem;">
+              {{ evt.event_date }} &bull; {{ evt.event_time }} &bull; {{ evt.venue }}, {{ evt.city }}
+            </p>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);">
+              <span>{{ evt.available_tickets }} seats left</span>
+              <span>{{ occ }}% filled</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:{{ occ }}%;"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.85rem;gap:0.5rem;">
+              <strong style="color:var(--primary-bright);">
+                &#8377;{{ "%.0f"|format(evt.tiers.Standard.price if 'Standard' in evt.tiers else 999) }} <small style="color:var(--muted);font-weight:500;">onwards</small>
+              </strong>
+              <a href="{{ url_for('main.event_detail', event_id=evt.event_id) }}" class="btn btn-primary btn-sm">Book Now</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Platform Statistics & Analytics Overview -->
+<section id="analytics" style="margin-bottom:2.5rem;">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="stat-label">Active Sports Events</div>
+      <div class="stat-value" style="color:var(--primary-bright);">{{ stats.total_events }}+</div>
+    </div>
+    <div class="kpi-card">
+      <div class="stat-label">Verified Tickets Sold</div>
+      <div class="stat-value" style="color:var(--accent);">{{ stats.total_tickets_sold }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="stat-label">Host Stadium Cities</div>
+      <div class="stat-value">{{ stats.cities_count }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="stat-label">Registered Fans</div>
+      <div class="stat-value">{{ stats.registered_users }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- About & Testimonials -->
+<section id="about" class="grid-2" style="margin-bottom:2rem;">
+  <div class="card">
+    <span class="badge badge-ai" style="margin-bottom:0.6rem;">ABOUT {{ site_contact.brand_name|upper }}</span>
+    <h2 style="font-size:1.35rem;margin-bottom:0.6rem;">Cloud-First Ticketing &amp; AI Intelligence</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">
+      Built on AWS DynamoDB, Amazon SNS, Amazon SES, Razorpay Standard Checkout, ReportLab PDF QR passes, and scikit-learn models for recommendations, attendance forecasting, and fraud monitoring.
+    </p>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+      <a href="{{ url_for('main.privacy') }}" class="btn btn-secondary btn-sm">Read Privacy Policy</a>
+      <a href="mailto:{{ site_contact.email }}" class="btn btn-electric btn-sm">Contact: {{ site_contact.email }}</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="badge badge-approved" style="margin-bottom:0.6rem;">TESTIMONIALS</span>
+    <h2 style="font-size:1.35rem;margin-bottom:0.85rem;">Loved by Fans &amp; Organizers</h2>
+    <div style="display:grid;gap:0.75rem;">
+      <div class="stat-box">
+        <p style="font-size:0.86rem;color:#e2e8f0;margin-bottom:0.3rem;">"Curved stadium seat picking and instant Razorpay PDF QR delivery made booking effortless."</p>
+        <div style="font-size:0.76rem;color:var(--accent);font-weight:700;">— Rohan Kulkarni, Mumbai</div>
+      </div>
+      <div class="stat-box">
+        <p style="font-size:0.86rem;color:#e2e8f0;margin-bottom:0.3rem;">"Real-time Chart.js revenue graphs and camera QR gate verification eliminated duplicate entry."</p>
+        <div style="font-size:0.76rem;color:var(--primary-bright);font-weight:700;">— Ananya Menon, Operations Lead</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found — SportSphere{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:520px;margin:3rem auto;text-align:center;padding:2.5rem;">
+  <span class="badge badge-pending" style="margin-bottom:1rem;">404 Not Found</span>
+  <h1 style="margin-bottom:0.5rem;">Event or Resource Not Found</h1>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">The sports event, ticket pass, or endpoint you requested could not be located.</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">Browse Events</a>
+</div>
+{% endblock %}

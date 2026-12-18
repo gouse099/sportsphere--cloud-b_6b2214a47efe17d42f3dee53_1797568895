@@ -1,0 +1,17 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Environment secrets & local runtime data
+.env
+instance/
+generated_tickets/
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+*.log

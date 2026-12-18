@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Admin Event Management — SportSphere{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1 style="font-size:1.75rem;">Admin Event Management</h1>
+    <p style="color:var(--muted);font-size:0.9rem;">Create, edit, publish, cancel, or delete sports events stored in DynamoDB.</p>
+  </div>
+  <a href="{{ url_for('organizer.create_event') }}" class="btn btn-primary">+ Create New Event</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Category</th>
+          <th>Schedule &amp; Deadline</th>
+          <th>Seats (Avail / Max)</th>
+          <th>Status</th>
+          <th>Revenue</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for evt in events %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <img src="{{ event_image_url(evt) }}" alt="{{ evt.title }}" style="width:48px;height:36px;object-fit:cover;border-radius:8px;">
+                <div>
+                  <strong>{{ evt.title }}</strong><br>
+                  <span style="color:var(--muted);font-size:0.78rem;">{{ evt.venue }}, {{ evt.city }}</span>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-sport">{{ evt.sport }}</span></td>
+            <td>
+              {{ evt.event_date }} {{ evt.event_time }}<br>
+              <span style="color:var(--muted);font-size:0.76rem;">Deadline: {{ evt.registration_deadline or evt.event_date }}</span>
+            </td>
+            <td>{{ evt.available_tickets }} / {{ evt.max_capacity or evt.total_capacity }}</td>
+            <td><span class="badge badge-{{ evt.status }}">{{ evt.status }}</span></td>
+            <td><strong>&#8377;{{ "%.2f"|format(evt.revenue) }}</strong></td>
+            <td>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <a href="{{ url_for('main.event_detail', event_id=evt.event_id) }}" class="btn btn-secondary btn-sm">View</a>
+                <a href="{{ url_for('organizer.edit_event', event_id=evt.event_id) }}" class="btn btn-electric btn-sm">Edit</a>
+                <form method="POST" action="{{ url_for('admin.delete_event', event_id=evt.event_id) }}" onsubmit="return confirm('Delete event {{ evt.title }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

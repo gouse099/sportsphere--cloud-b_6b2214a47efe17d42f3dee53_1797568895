@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}My Profile — SportSphere{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.5rem;">
+  <h1 style="font-size:1.75rem;">My Profile &amp; Preferences</h1>
+  <p style="color:var(--muted);font-size:0.9rem;">Update your account details and favourite sports to refine AI event recommendations.</p>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <section class="card">
+    <h2 style="font-size:1.2rem;margin-bottom:1rem;">Account Information</h2>
+    <form method="POST" data-loading="true" action="{{ url_for('auth.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input id="name" type="text" name="name" value="{{ user.name }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" value="{{ user.email }}" readonly>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input id="phone" type="text" name="phone" value="{{ user.phone or '' }}" placeholder="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label for="city">Home City</label>
+          <input id="city" type="text" name="city" value="{{ user.city or '' }}" placeholder="Mumbai, Bengaluru...">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Favourite Sports (AI Recommendation Engine)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          {% set favs = user.favorite_sports or [] %}
+          {% for sp in supported_sports if sp.name != 'Other' %}
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;background:rgba(2,6,23,0.7);border:1px solid var(--border);padding:0.4rem 0.72rem;border-radius:999px;margin:0;cursor:pointer;">
+              <input type="checkbox" name="favorite_sports" value="{{ sp.name }}" {% if sp.name in favs %}checked{% endif %} style="width:auto;">
+              <span style="font-size:0.84rem;">{{ sp.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="new_password">Change Password (leave blank to keep current)</label>
+        <input id="new_password" type="password" name="new_password" minlength="6" placeholder="Min 6 characters">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Profile Settings</button>
+    </form>
+  </section>
+
+  <aside class="card">
+    <h2 style="font-size:1.2rem;margin-bottom:1rem;">Account Summary</h2>
+    <div style="display:grid;gap:0.85rem;">
+      <div class="stat-box">
+        <div class="stat-label">User ID (DynamoDB PK)</div>
+        <div class="mono" style="font-size:0.86rem;color:var(--accent);">{{ user.user_id }}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Role &amp; Status</div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.25rem;">
+          <span class="badge badge-sport">{{ user.role }}</span>
+          <span class="badge badge-approved">{{ user.status }}</span>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Member Since</div>
+        <div>{{ user.created_at }}</div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

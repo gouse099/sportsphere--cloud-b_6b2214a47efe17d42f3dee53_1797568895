@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}SportSphere — Available Games &amp; Ticket Prices{% endblock %}
+
+{% block content %}
+<section class="hero" data-live-telemetry="true">
+  <div>
+    <span class="badge badge-live" style="margin-bottom:0.85rem;">WELCOME, {{ current_user.name|upper }} • STEP 2: PICK YOUR SPORT</span>
+    <h1>Available Games &amp; Live Ticket Pricing</h1>
+    <p>
+      Compare VIP, Premium, and Standard seat pricing across live matches. Click any game below to open the interactive stadium seat map and complete QR checkout.
+    </p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-box">
+      <div class="stat-value">{{ total_events }}</div>
+      <div class="stat-label">Open Games</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="live-total-sold">{{ total_tickets_sold }}</div>
+      <div class="stat-label">Seats Claimed</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">{{ live_events_count }}</div>
+      <div class="stat-label">Live Today</div>
+    </div>
+  </div>
+</section>
+
+<section class="filter-bar">
+  <div class="pill-group">
+    <a href="{{ url_for('main.index', q=search_query) }}" class="pill {% if not selected_sport %}active{% endif %}">All Sports</a>
+    {% for sport in sports %}
+      <a href="{{ url_for('main.index', sport=sport, q=search_query) }}" class="pill {% if selected_sport == sport %}active{% endif %}">{{ sport }}</a>
+    {% endfor %}
+  </div>
+
+  <form method="GET" action="{{ url_for('main.index') }}" style="display:flex;gap:0.5rem;min-width:260px;">
+    {% if selected_sport %}
+      <input type="hidden" name="sport" value="{{ selected_sport }}">
+    {% endif %}
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search game, team, stadium, city...">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </form>
+</section>
+
+{% if events %}
+  <div class="grid-3">
+    {% for evt in events %}
+      {% set cap = evt.total_capacity if evt.total_capacity > 0 else 1 %}
+      {% set occ = ((evt.tickets_sold / cap) * 100) | round(1) %}
+      <article class="card event-card">
+        <div>
+          <div class="event-meta" style="margin-bottom:0.75rem;">
+            <span class="badge badge-sport">{{ evt.sport }}</span>
+            <span class="badge badge-{{ evt.status }}">{{ evt.status }}</span>
+          </div>
+          <h2 style="font-size:1.18rem;margin-bottom:0.35rem;">{{ evt.title }}</h2>
+          <p style="color:#e2e8f0;font-size:0.9rem;font-weight:600;margin-bottom:0.45rem;">{{ evt.teams }}</p>
+          <p style="color:var(--muted);font-size:0.83rem;margin-bottom:0.9rem;">
+            {{ evt.event_date }} at {{ evt.event_time }} • {{ evt.venue }}, {{ evt.city }}
+          </p>
+
+          <!-- Ticket Prices Strip -->
+          <div class="price-strip">
+            {% for tier_name in ['Standard', 'Premium', 'VIP'] %}
+              {% if tier_name in evt.tiers %}
+                {% set t = evt.tiers[tier_name] %}
+                <div class="price-chip">
+                  <span class="price-chip-tier">{{ tier_name }}</span>
+                  <strong class="price-chip-val">&#8377;{{ "%.0f"|format(t.price) }}</strong>
+                  <span class="price-chip-left">{{ t.available }} left</span>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted);">
+            <span>{{ evt.available_tickets }} / {{ evt.total_capacity }} seats available</span>
+            <span>{{ occ }}% filled</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: {{ occ }}%;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.95rem;gap:0.5rem;">
+            <a href="{{ url_for('main.event_detail', event_id=evt.event_id) }}" class="btn btn-secondary btn-sm">Details</a>
+            <a href="{{ url_for('attendee.seat_selection', event_id=evt.event_id) }}" class="btn btn-primary btn-sm" style="flex:1;">Select Seats &amp; Book &rarr;</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center;padding:3rem;">
+    <h3 style="margin-bottom:0.5rem;">No matching sports events found</h3>
+    <p style="color:var(--muted);margin-bottom:1rem;">Try clearing your filters or checking back soon for newly approved matches.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Reset Filters</a>
+  </div>
+{% endif %}
+{% endblock %}

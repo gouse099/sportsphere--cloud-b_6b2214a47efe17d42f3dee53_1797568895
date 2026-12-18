@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Select Your Seats — {{ event.title }} | {{ site_contact.brand_name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:0.85rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    <a href="{{ url_for('main.event_detail', event_id=event.event_id) }}" style="color:var(--muted);font-size:0.85rem;font-weight:600;">&larr; Back to Event Details</a>
+    <h1 style="font-size:1.65rem;margin-top:0.2rem;">Select Your Seats</h1>
+    <p style="color:var(--muted);font-size:0.86rem;">{{ event.title }} &bull; {{ event.event_date }} at {{ event.event_time }} &bull; {{ event.venue }}</p>
+  </div>
+  <div class="seat-legend">
+    <span><i class="seat-dot available-green"></i> Available</span>
+    <span><i class="seat-dot booked-grey"></i> Booked</span>
+    <span><i class="seat-dot selected-blue"></i> Selected</span>
+  </div>
+</div>
+
+<div class="seat-layout" style="grid-template-columns:1.65fr 0.9fr;gap:1.35rem;align-items:start;">
+  <!-- Curved 360° Concentric Oval Stadium Bowl (Matches Mockup) -->
+  <section class="stadium-oval-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.5rem;">
+      <span style="font-size:0.78rem;color:#94a3b8;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">360&deg; Interactive Stadium Map</span>
+      <span id="seat-hover-readout" class="mono" style="font-size:0.78rem;color:#38bdf8;font-weight:700;">Hover or click any glowing seat</span>
+    </div>
+
+    <div class="stadium-bowl-stage" id="stadium-bowl-stage">
+      <!-- Concentric Stadium Tier Ellipses -->
+      <svg class="stadium-rings-svg" viewBox="0 0 680 468" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse cx="340" cy="234" rx="318" ry="214" fill="rgba(15, 23, 42, 0.35)" stroke="rgba(56, 189, 248, 0.22)" stroke-width="1.5"/>
+        <ellipse cx="340" cy="234" rx="258" ry="170" fill="rgba(15, 23, 42, 0.45)" stroke="rgba(34, 197, 94, 0.24)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <ellipse cx="340" cy="234" rx="198" ry="126" fill="rgba(15, 23, 42, 0.55)" stroke="rgba(56, 189, 248, 0.32)" stroke-width="1.5"/>
+        <!-- Corner Stand Aisle Lines -->
+        <line x1="80" y1="60" x2="215" y2="155" stroke="rgba(148,163,184,0.14)" stroke-width="1.5"/>
+        <line x1="600" y1="60" x2="465" y2="155" stroke="rgba(148,163,184,0.14)" stroke-width="1.5"/>
+        <line x1="80" y1="408" x2="215" y2="313" stroke="rgba(148,163,184,0.14)" stroke-width="1.5"/>
+        <line x1="600" y1="408" x2="465" y2="313" stroke="rgba(148,163,184,0.14)" stroke-width="1.5"/>
+      </svg>
+
+      <!-- Glowing Green Center Field / Pitch -->
+      <div class="stadium-pitch-center">
+        <span class="stadium-pitch-label">{{ event.sport|upper }} ARENA</span>
+      </div>
+
+      <!-- Individual Interactive Seat Nodes Mapped Along Concentric Rings -->
+      <div class="stadium-seats-layer" id="stadium-seats-layer">
+        {% for sec in sections %}
+          {% for row in sec.rows %}
+            {% for seat in row.seats %}
+              <button
+                type="button"
+                class="seat-btn seat-node {% if seat.booked %}booked{% endif %}"
+                data-seat-id="{{ seat.id }}"
+                data-tier="{{ sec.tier }}"
+                data-price="{{ sec.price }}"
+                data-row="{{ row.row }}"
+                {% if seat.booked or sec.available == 0 %}disabled{% endif %}
+                title="{{ seat.id }} — {{ sec.tier }} (&#8377;{{ '%.2f'|format(sec.price) }})"
+                aria-label="{{ seat.id }} {{ sec.tier }}"
+              >{{ seat.id }}</button>
+            {% endfor %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Tier Price Key Below Stadium -->
+    <div class="tier-legend-pills">
+      {% for sec in sections %}
+        <div class="stat-box" style="padding:0.45rem 0.85rem;border-radius:999px;display:inline-flex;align-items:center;gap:0.5rem;font-size:0.78rem;">
+          <strong style="color:#f8fafc;">{{ sec.tier }}</strong>
+          <span style="color:#22c55e;font-weight:800;">&#8377;{{ "%.0f"|format(sec.price) }}</span>
+          <span style="color:var(--muted);">({{ sec.available }} left)</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Right Card: Selected Seats Summary & Continue CTA (Matches Mockup) -->
+  <aside class="card" style="padding:1.5rem;">
+    <h2 style="font-size:1.25rem;margin-bottom:0.25rem;color:#ffffff;">Selected Seats</h2>
+    <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1.15rem;">
+      Select up to 10 seats in one tier to continue to Razorpay checkout.
+    </p>
+
+    <div class="stat-box" style="margin-bottom:0.85rem;">
+      <div class="stat-label">Count &amp; Tier</div>
+      <div style="font-size:1.65rem;font-weight:800;color:#ffffff;margin-top:0.15rem;"><span id="summary-count">0</span> seats</div>
+      <div id="summary-tier" style="font-size:0.84rem;color:var(--accent);margin-top:0.15rem;">None selected</div>
+    </div>
+
+    <div class="stat-box" style="margin-bottom:0.85rem;">
+      <div class="stat-label">Seat Numbers</div>
+      <div id="summary-seats" class="mono" style="color:#f8fafc;font-weight:700;margin-top:0.25rem;min-height:1.4rem;font-size:0.88rem;">
+        Click seats on the map
+      </div>
+    </div>
+
+    <div class="stat-box" style="margin-bottom:1.25rem;">
+      <div class="stat-label">Total Price</div>
+      <strong id="summary-total" style="font-size:1.9rem;color:#ffffff;">&#8377;0.00</strong>
+    </div>
+
+    <div id="seat-picker-alert" class="alert alert-warning" style="display:none;margin-bottom:1rem;font-size:0.83rem;"></div>
+
+    <form id="seat-checkout-form" data-loading="true" method="POST" action="{{ url_for('attendee.start_checkout', event_id=event.event_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="tier" id="hidden-tier" value="">
+      <input type="hidden" name="selected_seats" id="hidden-seats" value="">
+      <button type="submit" id="proceed-payment-btn" class="btn btn-primary" style="width:100%;font-size:0.96rem;" disabled>
+        Continue &rarr;
+      </button>
+    </form>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+(function layoutOvalStadiumSeats() {
+  const nodes = Array.from(document.querySelectorAll("#stadium-seats-layer .seat-node"));
+  if (!nodes.length) return;
+
+  // Group seats by tier into concentric elliptical rings around the center pitch
+  const byTier = { VIP: [], Premium: [], Standard: [] };
+  nodes.forEach((el) => {
+    const t = el.dataset.tier;
+    if (byTier[t]) byTier[t].push(el);
+    else byTier.Standard.push(el);
+  });
+
+  // Ring radii in % of the 16:11 stage (center = 50%, 50%)
+  const ringConfig = [
+    { tier: "VIP", rx: 27.5, ry: 25.5 },
+    { tier: "Premium", rx: 36.5, ry: 35.0 },
+    { tier: "Standard", rx: 45.5, ry: 44.5 }
+  ];
+
+  ringConfig.forEach(({ tier, rx, ry }) => {
+    const group = byTier[tier] || [];
+    const total = group.length;
+    if (!total) return;
+    // Split multi-row tiers into 2 subtle concentric sub-rings if > 24 seats so dots never overlap
+    const useSubRings = total > 24;
+    group.forEach((btn, idx) => {
+      let rX = rx;
+      let rY = ry;
+      let i = idx;
+      let n = total;
+      if (useSubRings) {
+        const half = Math.ceil(total / 2);
+        const isOuter = idx >= half;
+        rX = isOuter ? rx + 2.4 : rx - 2.1;
+        rY = isOuter ? ry + 2.4 : ry - 2.1;
+        i = isOuter ? idx - half : idx;
+        n = isOuter ? total - half : half;
+      }
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const xPct = 50 + rX * Math.cos(angle);
+      const yPct = 50 + rY * Math.sin(angle);
+      btn.style.left = xPct.toFixed(2) + "%";
+      btn.style.top = yPct.toFixed(2) + "%";
+    });
+  });
+
+  const readout = document.getElementById("seat-hover-readout");
+  const updateReadout = (btn) => {
+    if (!readout) return;
+    const state = btn.classList.contains("booked") ? "Booked" : (btn.classList.contains("selected") ? "Selected" : "Available");
+    readout.textContent = `${btn.dataset.seatId} • ${btn.dataset.tier} • ₹${parseFloat(btn.dataset.price || "0").toFixed(0)} (${state})`;
+  };
+  nodes.forEach((btn) => {
+    btn.addEventListener("mouseenter", () => updateReadout(btn));
+    btn.addEventListener("click", () => setTimeout(() => updateReadout(btn), 0));
+  });
+})();
+</script>
+{% endblock %}

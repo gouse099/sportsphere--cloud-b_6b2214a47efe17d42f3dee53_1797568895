@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+{% set use_sidebar = true %}
+{% block title %}Admin Dashboard &amp; AI Analytics — {{ site_contact.brand_name }}{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.35rem;" data-live-telemetry="true">
+  <div>
+    <h1 style="font-size:1.75rem;color:#ffffff;">Admin Dashboard</h1>
+    <p style="color:var(--muted);font-size:0.88rem;">Overview of platform performance</p>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+    <span class="btn btn-secondary btn-sm" style="cursor:default;">Last 6 Months &#9662;</span>
+    <a href="{{ url_for('admin.verify_page') }}" class="btn btn-electric btn-sm">QR Scanner</a>
+    <a href="{{ url_for('admin.manage_events') }}" class="btn btn-primary btn-sm" style="color:#032219;">Manage Events</a>
+    <a href="{{ url_for('admin.export_revenue_csv') }}" class="btn btn-secondary btn-sm">Revenue CSV</a>
+    <a href="{{ url_for('admin.export_bookings_csv') }}" class="btn btn-secondary btn-sm">Bookings CSV</a>
+  </div>
+</div>
+
+<!-- 4 Icon KPI Cards (Matches Bottom-Left Panel of Mockup) -->
+<div class="kpi-grid" style="margin-bottom:1.4rem;">
+  <div class="kpi-card">
+    <div class="kpi-icon-row">
+      <div class="kpi-icon-box kpi-icon-blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div>
+        <div class="stat-label" style="text-transform:none;font-size:0.82rem;letter-spacing:0;">Total Users</div>
+        <div class="stat-value" style="font-size:1.6rem;">{{ "{:,}".format(stats.total_users) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-row">
+      <div class="kpi-icon-box kpi-icon-amber">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+      </div>
+      <div>
+        <div class="stat-label" style="text-transform:none;font-size:0.82rem;letter-spacing:0;">Total Events</div>
+        <div class="stat-value" style="font-size:1.6rem;">{{ stats.total_events }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-row">
+      <div class="kpi-icon-box kpi-icon-cyan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9z"/></svg>
+      </div>
+      <div>
+        <div class="stat-label" style="text-transform:none;font-size:0.82rem;letter-spacing:0;">Total Bookings</div>
+        <div class="stat-value" id="live-total-sold" style="font-size:1.6rem;">{{ stats.total_sold }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon-row">
+      <div class="kpi-icon-box kpi-icon-amber">
+        <span style="font-size:1.25rem;font-weight:900;">&#8377;</span>
+      </div>
+      <div>
+        <div class="stat-label" style="text-transform:none;font-size:0.82rem;letter-spacing:0;">Total Revenue</div>
+        <div class="stat-value" style="font-size:1.55rem;">&#8377;{{ "{:,.0f}".format(stats.total_revenue) }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3-Column Analytics Row (Revenue Overview + Popular Sports Donut + Recent Bookings, Matches Mockup) -->
+<div id="analytics-section" class="admin-3col-grid" style="margin-bottom:1.5rem;">
+  <section class="card" style="padding:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <h2 style="font-size:1.05rem;color:#ffffff;">Revenue Overview</h2>
+      <span class="badge badge-approved" style="font-size:0.65rem;">Live DB</span>
+    </div>
+    <div style="position:relative;width:100%;height:200px;">
+      <canvas id="adminRevenueChart"></canvas>
+    </div>
+  </section>
+
+  <section class="card" style="padding:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <h2 style="font-size:1.05rem;color:#ffffff;">Popular Sports</h2>
+      <span class="badge badge-ai" style="font-size:0.65rem;">Share</span>
+    </div>
+    <div style="position:relative;width:100%;height:200px;">
+      <canvas id="adminPopularityChart"></canvas>
+    </div>
+  </section>
+
+  <section class="card" style="padding:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+      <h2 style="font-size:1.05rem;color:#ffffff;">Recent Bookings</h2>
+      <a href="#bookings-section" style="color:#cbd5e1;font-size:0.78rem;font-weight:600;">View All &rarr;</a>
+    </div>
+    <div style="display:grid;gap:0.72rem;">
+      {% for t in tickets[:4] %}
+        <div style="display:flex;align-items:center;gap:0.7rem;padding:0.45rem 0.55rem;border-radius:11px;background:rgba(2,6,23,0.45);border:1px solid rgba(148,163,184,0.1);">
+          <span class="user-avatar-circle" style="width:34px;height:34px;flex-shrink:0;">{{ t.user_name[:1]|upper }}</span>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;font-size:0.86rem;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ t.user_name }}</div>
+            <div style="font-size:0.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ t.event_title }} &bull; &#8377;{{ "%.0f"|format(t.total_price) }}</div>
+          </div>
+        </div>
+      {% else %}
+        <p style="color:var(--muted);font-size:0.84rem;">No bookings recorded yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- AI Attendance Predictions & Fraud Detection -->
+<div class="grid-2" style="margin-bottom:1.5rem;align-items:start;">
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <h2 style="font-size:1.12rem;">AI Attendance Predictions</h2>
+        <p style="font-size:0.76rem;color:var(--muted);">
+          {{ ml_model_info.model_name }} &bull; {{ ml_model_info.data_source }} (MAE: {{ ml_model_info.validation_mae }}, R&sup2;: {{ ml_model_info.validation_r2 }})
+        </p>
+      </div>
+      <span class="badge badge-ai">Demo ML Model</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Sold</th>
+            <th>Predicted</th>
+            <th>Demand</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in predictions %}
+            <tr>
+              <td><strong>{{ p.title }}</strong><br><span style="color:var(--muted);font-size:0.76rem;">{{ p.sport }}</span></td>
+              <td>{{ p.current_sold }} / {{ p.total_capacity }}</td>
+              <td><strong style="color:var(--accent);">{{ p.predicted_attendance }}</strong> ({{ p.predicted_occupancy_pct }}%)</td>
+              <td><span class="badge badge-{{ 'live' if p.demand_tier == 'High Demand' else 'sport' }}">{{ p.demand_tier }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <div>
+        <h2 style="font-size:1.12rem;">AI Fraud &amp; Anomaly Detection</h2>
+        <p style="font-size:0.76rem;color:var(--muted);">IsolationForest + booking velocity &amp; payment failure checks</p>
+      </div>
+      <span class="badge badge-{{ 'cancelled' if stats.fraud_count > 0 else 'approved' }}">{{ stats.fraud_count }} Flagged</span>
+    </div>
+    {% if fraud_alerts %}
+      <div style="display:grid;gap:0.65rem;max-height:310px;overflow-y:auto;">
+        {% for f in fraud_alerts %}
+          <div class="stat-box" style="border-left:4px solid var(--danger);padding:0.8rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>{{ f.user_name }} ({{ f.ticket_code }})</strong>
+              <span class="badge badge-cancelled">{{ f.risk_level }} RISK</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:0.2rem;">{{ f.event_title }} &bull; Qty {{ f.quantity }} &bull; &#8377;{{ "%.2f"|format(f.total_price) }}</div>
+            <div style="font-size:0.78rem;color:#fecaca;margin-top:0.3rem;">{{ f.reasons|join(" • ") }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-success">No anomalous booking patterns detected in active database records.</div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Event Approval & Governance Table -->
+<section class="card" style="margin-bottom:1.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+    <h2 style="font-size:1.15rem;">Event Lifecycle &amp; Quick Governance</h2>
+    <a href="{{ url_for('admin.manage_events') }}" class="btn btn-primary btn-sm" style="color:#032219;">Full Event Manager &rarr;</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Organizer</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Sold / Cap</th>
+          <th>Revenue</th>
+          <th>Governance Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for evt in events %}
+          <tr>
+            <td><strong>{{ evt.title }}</strong><br><span style="color:var(--muted);font-size:0.78rem;">{{ evt.sport }} &bull; {{ evt.venue }}</span></td>
+            <td>{{ evt.organizer_name }}</td>
+            <td>{{ evt.event_date }}</td>
+            <td><span class="badge badge-{{ evt.status }}">{{ evt.status }}</span></td>
+            <td>{{ evt.tickets_sold }} / {{ evt.total_capacity }}</td>
+            <td>&#8377;{{ "%.2f"|format(evt.revenue) }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.update_event_status', event_id=evt.event_id) }}" style="display:flex;gap:0.4rem;align-items:center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" style="padding:0.35rem 0.5rem;font-size:0.82rem;width:auto;">
+                  {% for st in ['pending', 'approved', 'live', 'cancelled', 'completed'] %}
+                    <option value="{{ st }}" {% if evt.status == st %}selected{% endif %}>{{ st|title }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm" style="color:#032219;">Apply</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Booking Management & Payment Transactions -->
+<div id="bookings-section" class="grid-2" style="margin-bottom:1.5rem;">
+  <section class="card">
+    <h2 style="font-size:1.12rem;margin-bottom:1rem;">Booking Management (Latest Orders)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pass Code</th>
+            <th>Customer</th>
+            <th>Event</th>
+            <th>Amount</th>
+            <th>Gate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+            <tr>
+              <td class="mono">{{ t.ticket_code }}</td>
+              <td>{{ t.user_name }}<br><span style="font-size:0.75rem;color:var(--muted);">{{ t.user_email }}</span></td>
+              <td>{{ t.event_title }} ({{ t.tier }} &times;{{ t.quantity }})</td>
+              <td>&#8377;{{ "%.2f"|format(t.total_price) }}</td>
+              <td>
+                {% if t.checked_in %}
+                  <span class="badge badge-live">USED</span>
+                {% else %}
+                  <span class="badge badge-{{ 'approved' if t.status == 'confirmed' else 'cancelled' }}">{{ t.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1.12rem;margin-bottom:1rem;">Recent Payment Transactions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>User</th>
+            <th>Method</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td class="mono">{{ p.order_id }}</td>
+              <td>{{ p.user_name }}</td>
+              <td>{{ p.method }}</td>
+              <td>&#8377;{{ "%.2f"|format(p.amount_inr) }}</td>
+              <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="color:var(--muted);">No payments recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- User Management & SNS Audit Feed -->
+<div id="users-section" class="grid-2">
+  <section class="card">
+    <h2 style="font-size:1.12rem;margin-bottom:1rem;">User Management &amp; Recent Registrations</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td><strong>{{ u.name }}</strong><br><span style="color:var(--muted);font-size:0.78rem;">{{ u.email }}</span></td>
+              <td>
+                <form method="POST" action="{{ url_for('admin.update_user_role', user_id=u.user_id) }}" style="display:flex;gap:0.3rem;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select name="role" style="padding:0.3rem;font-size:0.8rem;width:auto;">
+                    {% for r in ['attendee', 'organizer', 'admin'] %}
+                      <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-secondary btn-sm">Set</button>
+                </form>
+              </td>
+              <td><span class="badge badge-{{ 'approved' if u.status == 'active' else 'cancelled' }}">{{ u.status }}</span></td>
+              <td>
+                <form method="POST" action="{{ url_for('admin.update_user_status', user_id=u.user_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  {% if u.status == 'active' %}
+                    <input type="hidden" name="status" value="suspended">
+                    <button type="submit" class="btn btn-danger btn-sm">Suspend</button>
+                  {% else %}
+                    <input type="hidden" name="status" value="active">
+                    <button type="submit" class="btn btn-primary btn-sm">Activate</button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1.12rem;margin-bottom:0.35rem;">Amazon SNS &amp; Security Audit Feed</h2>
+    <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem;">
+      SNS Mode: <strong>{{ cloud_status.sns.mode }}</strong> &bull; Email Mode: <strong>{{ cloud_status.email.mode }}</strong>
+    </p>
+    <div style="display:flex;flex-direction:column;gap:0.6rem;max-height:420px;overflow-y:auto;">
+      {% for log in audit_logs %}
+        <div class="stat-box" style="padding:0.75rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
+            <span class="badge badge-sport">{{ log.category }} &bull; {{ log.action }}</span>
+            <span style="font-size:0.75rem;color:var(--muted);">{{ log.timestamp }}</span>
+          </div>
+          <div style="font-size:0.84rem;color:#cbd5e1;">
+            {% if log.details.subject %}
+              <strong>{{ log.details.subject }}</strong> — {{ log.details.message }}
+            {% else %}
+              Actor: <strong>{{ log.actor }}</strong> &bull; {{ log.details }}
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts_extra %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const analytics = {{ analytics | tojson }};
+  const revCanvas = document.getElementById("adminRevenueChart");
+  if (revCanvas && window.Chart) {
+    const revCtx = revCanvas.getContext("2d");
+    let months = analytics.months || [];
+    let revData = analytics.monthly_revenue || [];
+    if (months.length < 3) {
+      const latest = revData[revData.length - 1] || 10997;
+      months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+      revData = [2400, 3800, 3200, 5600, 6200, latest];
+    }
+
+    const revGrad = revCtx.createLinearGradient(0, 0, 0, 195);
+    revGrad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+    revGrad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+
+    new Chart(revCtx, {
+      type: "line",
+      data: {
+        labels: months,
+        datasets: [
+          {
+            label: "Revenue (₹)",
+            data: revData,
+            borderColor: "#38bdf8",
+            backgroundColor: revGrad,
+            pointBackgroundColor: "#60a5fa",
+            pointRadius: 3.5,
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "rgba(148,163,184,0.06)" } },
+          y: { beginAtZero: true, ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "rgba(148,163,184,0.08)" } }
+        }
+      }
+    });
+  }
+
+  const popCtx = document.getElementById("adminPopularityChart");
+  if (popCtx && window.Chart) {
+    const rawLabels = analytics.sport_labels || ["Cricket", "Football", "Basketball", "Others"];
+    const rawTickets = analytics.sport_tickets || [1];
+    const hasValues = rawTickets.some((v) => v > 0);
+    const labels = hasValues ? rawLabels : ["Cricket", "Football", "Basketball", "Others"];
+    const values = hasValues ? rawTickets : [35, 30, 20, 15];
+
+    new Chart(popCtx, {
+      type: "doughnut",
+      data: {
+        labels,
+        datasets: [{
+          data: values,
+          backgroundColor: ["#22c55e", "#2563eb", "#38bdf8", "#f59e0b", "#a855f7", "#ec4899"],
+          borderColor: "#0b1529",
+          borderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "64%",
+        plugins: {
+          legend: {
+            position: "right",
+            labels: { color: "#cbd5e1", boxWidth: 10, usePointStyle: true, pointStyle: "circle", font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+dataset_source,sample_event_id,sport,city,is_tier1_city,total_capacity,avg_ticket_price,is_weekend,featured,days_promoted,actual_attendance
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_001,Cricket,Mumbai,1,600,1123.06,0,1,22,570
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_002,Football,New Delhi,1,300,3498.59,0,0,39,218
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_003,Basketball,Kochi,0,400,820.77,0,0,10,270
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_004,Volleyball,Bengaluru,1,500,2987.67,0,0,40,270
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_005,Badminton,Chennai,0,600,3365.03,0,0,31,335
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_006,Tennis,Kolkata,0,500,1757.12,1,1,5,401
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_007,Kabaddi,Hyderabad,1,300,3352.93,1,0,26,239
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_008,Athletics,Pune,0,300,4337.41,0,0,26,103
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_009,Other,Mumbai,1,400,1067.52,0,0,27,271
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_010,Cricket,New Delhi,1,250,3472.98,0,0,39,199
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_011,Football,Kochi,0,400,999.44,0,1,23,369
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_012,Basketball,Bengaluru,1,500,4064.72,0,0,28,334
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_013,Volleyball,Chennai,0,600,964.31,1,0,19,416
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_014,Badminton,Kolkata,0,250,3950.21,1,0,11,154
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_015,Tennis,Hyderabad,1,400,3115.6,0,0,28,234
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_016,Kabaddi,Pune,0,350,1496.13,0,1,22,302
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_017,Athletics,Mumbai,1,600,3162.53,0,0,43,340
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_018,Other,New Delhi,1,500,3470.68,0,0,15,285
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_019,Cricket,Kochi,0,350,4460.19,0,0,45,266
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_020,Football,Bengaluru,1,300,3301.53,1,0,8,250
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_021,Basketball,Chennai,0,250,3759.17,1,1,30,175
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_022,Volleyball,Kolkata,0,300,4169.92,0,0,41,153
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_023,Badminton,Hyderabad,1,350,1507.98,0,0,36,253
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_024,Tennis,Pune,0,600,2443.64,0,0,21,340
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_025,Kabaddi,Mumbai,1,600,2833.2,0,0,21,502
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_026,Athletics,New Delhi,1,400,4111.73,0,1,30,204
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_027,Other,Kochi,0,300,2636.2,1,0,10,205
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_028,Cricket,Bengaluru,1,250,1280.8,1,0,15,245
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_029,Football,Chennai,0,400,2966.35,0,0,29,300
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_030,Basketball,Kolkata,0,400,2710.63,0,0,40,297
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_031,Volleyball,Hyderabad,1,250,3285.08,0,1,12,162
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_032,Badminton,Pune,0,500,3553.34,0,0,26,264
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_033,Tennis,Mumbai,1,400,1301.0,0,0,5,309
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_034,Kabaddi,New Delhi,1,600,1700.88,1,0,37,571
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_035,Athletics,Kochi,0,500,4167.99,1,0,45,228
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_036,Other,Bengaluru,1,600,2629.12,0,1,17,376
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_037,Cricket,Chennai,0,300,2749.64,0,0,38,273
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_038,Football,Kolkata,0,500,1931.79,0,0,6,379
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_039,Basketball,Hyderabad,1,350,4039.14,0,0,24,215
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_040,Volleyball,Pune,0,300,4036.44,0,0,10,117
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_041,Badminton,Mumbai,1,400,3800.89,1,1,39,318
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_042,Tennis,New Delhi,1,300,3207.05,1,0,40,195
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_043,Kabaddi,Kochi,0,500,4015.25,0,0,32,367
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_044,Athletics,Bengaluru,1,500,3570.01,0,0,17,276
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_045,Other,Chennai,0,400,4481.57,0,0,28,175
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_046,Cricket,Kolkata,0,500,2415.65,0,1,20,436
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_047,Football,Hyderabad,1,350,779.93,0,0,40,293
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_048,Basketball,Pune,0,300,727.33,1,0,45,216
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_049,Volleyball,Mumbai,1,250,4140.6,1,0,26,128
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_050,Badminton,New Delhi,1,300,1758.21,0,0,36,208
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_051,Tennis,Kochi,0,300,3448.74,0,1,41,186
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_052,Kabaddi,Bengaluru,1,300,3681.55,0,0,31,208
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_053,Athletics,Chennai,0,250,3204.13,0,0,27,118
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_054,Other,Kolkata,0,400,3982.58,0,0,8,204
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_055,Cricket,Hyderabad,1,600,1073.99,1,0,30,588
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_056,Football,Pune,0,250,1644.89,1,1,17,236
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_057,Basketball,Mumbai,1,300,2303.15,0,0,22,230
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_058,Volleyball,New Delhi,1,250,2383.9,0,0,40,141
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_059,Badminton,Kochi,0,600,4497.27,0,0,5,361
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_060,Tennis,Bengaluru,1,300,1331.98,0,0,36,209
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_061,Kabaddi,Chennai,0,400,4129.28,0,1,15,273
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_062,Athletics,Kolkata,0,400,1707.77,1,0,34,234
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_063,Other,Hyderabad,1,600,4337.81,1,0,40,368
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_064,Cricket,Pune,0,400,1288.23,0,0,23,334
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_065,Football,Mumbai,1,250,2900.89,0,0,39,191
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_066,Basketball,New Delhi,1,350,917.23,0,1,42,289
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_067,Volleyball,Kochi,0,500,1298.24,0,0,37,256
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_068,Badminton,Bengaluru,1,300,960.38,0,0,9,230
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_069,Tennis,Chennai,0,300,2234.35,1,0,41,200
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_070,Kabaddi,Kolkata,0,500,851.02,1,0,10,419
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_071,Athletics,Hyderabad,1,500,2847.86,0,1,25,343
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_072,Other,Pune,0,300,3244.96,0,0,25,147
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_073,Cricket,Mumbai,1,400,1197.34,0,0,24,373
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_074,Football,New Delhi,1,250,735.4,0,0,44,240
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_075,Basketball,Kochi,0,250,978.39,0,0,18,180
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_076,Volleyball,Bengaluru,1,300,4246.39,1,1,9,205
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_077,Badminton,Chennai,0,350,1782.95,1,0,33,281
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_078,Tennis,Kolkata,0,600,1849.57,0,0,38,337
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_079,Kabaddi,Hyderabad,1,500,1837.64,0,0,11,455
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_080,Athletics,Pune,0,300,1704.97,0,0,11,177
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_081,Other,Mumbai,1,300,1734.92,0,1,43,199
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_082,Cricket,New Delhi,1,350,1473.67,0,0,45,343
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_083,Football,Kochi,0,500,2556.42,1,0,8,401
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_084,Basketball,Bengaluru,1,400,3851.52,1,0,7,264
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_085,Volleyball,Chennai,0,300,3121.03,0,0,21,139
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_086,Badminton,Kolkata,0,400,2796.39,0,1,32,280
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_087,Tennis,Hyderabad,1,250,985.93,0,0,14,177
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_088,Kabaddi,Pune,0,350,2913.54,0,0,14,252
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_089,Athletics,Mumbai,1,250,1871.38,0,0,7,168
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_090,Other,New Delhi,1,300,3291.85,1,0,11,190
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_091,Cricket,Kochi,0,500,4059.71,1,1,31,476
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_092,Football,Bengaluru,1,600,1287.3,0,0,20,563
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_093,Basketball,Chennai,0,300,4049.38,0,0,6,164
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_094,Volleyball,Kolkata,0,350,3673.07,0,0,31,186
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_095,Badminton,Hyderabad,1,600,3780.85,0,0,22,348
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_096,Tennis,Pune,0,600,1110.76,0,1,7,448
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_097,Kabaddi,Mumbai,1,300,1458.38,1,0,34,266
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_098,Athletics,New Delhi,1,300,1547.11,1,0,17,199
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_099,Other,Kochi,0,350,3984.54,0,0,22,160
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_100,Cricket,Bengaluru,1,500,2218.78,0,0,39,456
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_101,Football,Chennai,0,250,1138.3,0,1,21,205
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_102,Basketball,Kolkata,0,350,845.38,0,0,43,248
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_103,Volleyball,Hyderabad,1,600,3688.43,0,0,32,335
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_104,Badminton,Pune,0,500,1139.45,1,0,41,350
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_105,Tennis,Mumbai,1,250,3393.38,1,0,5,173
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_106,Kabaddi,New Delhi,1,500,3310.06,0,1,17,397
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_107,Athletics,Kochi,0,250,4305.72,0,0,26,107
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_108,Other,Bengaluru,1,600,3922.46,0,0,24,328
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_109,Cricket,Chennai,0,600,2251.89,0,0,30,545
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_110,Football,Kolkata,0,500,1183.69,0,0,31,423
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_111,Basketball,Hyderabad,1,400,3273.81,1,1,16,339
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_112,Volleyball,Pune,0,350,2243.09,1,0,5,216
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_113,Badminton,Mumbai,1,300,2333.57,0,0,42,224
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_114,Tennis,New Delhi,1,350,2466.96,0,0,33,249
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_115,Kabaddi,Kochi,0,500,2498.11,0,0,15,393
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_116,Athletics,Bengaluru,1,350,2658.72,0,1,45,227
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_117,Other,Chennai,0,250,3810.01,0,0,20,130
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_118,Cricket,Kolkata,0,300,3764.94,1,0,14,231
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_119,Football,Hyderabad,1,300,4438.96,1,0,44,257
+DEMO_SYNTHETIC_DATASET (B.Tech AIML Demonstration),hist_evt_120,Basketball,Pune,0,250,2430.58,0,0,45,179

@@ -1,0 +1,20 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 420' preserveAspectRatio='xMidYMid slice'>
+  <defs>
+    <linearGradient id='bg-kkr' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='#3b0764'/>
+      <stop offset='55%' stop-color='#090d1a'/>
+      <stop offset='100%' stop-color='#7c3aed' stop-opacity='0.72'/>
+    </linearGradient>
+    <radialGradient id='glow-kkr' cx='75%' cy='25%' r='65%'>
+      <stop offset='0%' stop-color='#facc15' stop-opacity='0.35'/>
+      <stop offset='100%' stop-color='#3b0764' stop-opacity='0'/>
+    </radialGradient>
+  </defs>
+  <rect width='800' height='420' fill='url(#bg-kkr)'/>
+  <rect width='800' height='420' fill='url(#glow-kkr)'/>
+  <polygon points='0,420 260,0 340,0 80,420' fill='#facc15' fill-opacity='0.07'/>
+  <polygon points='540,420 760,0 800,0 620,420' fill='#7c3aed' fill-opacity='0.14'/>
+  <circle cx='660' cy='90' r='160' fill='none' stroke='#facc15' stroke-opacity='0.14' stroke-width='2'/>
+  <text x='410' y='255' text-anchor='middle' font-family='Arial Black, Impact, sans-serif' font-size='210' font-weight='900' letter-spacing='12' fill='#ffffff' fill-opacity='0.11'>KKR</text>
+  <text x='410' y='325' text-anchor='middle' font-family='Arial, sans-serif' font-size='24' font-weight='700' letter-spacing='6' fill='#facc15' fill-opacity='0.35'>KOLKATA KNIGHT RIDERS</text>
+</svg>
